@@ -571,7 +571,8 @@ impl Store {
     pub fn backup(&self, path: &Path) -> Result<()> {
         let tmp = tempfile::tempdir()?;
         let dbfile = tmp.path().join("library.sqlite3");
-        self.db.backup("main", &dbfile, None)?;
+        self.db
+            .backup("main", &dbfile, rusqlite::backup::NO_PROGRESS)?;
         let parent = path
             .parent()
             .filter(|p| !p.as_os_str().is_empty())
