@@ -125,3 +125,29 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [packages, flatpak]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      - name: Verify and collect packages
+        run: |
+          mkdir dist
+          for dir in artifacts/linux-*-packages artifacts/flatpak-*; do
+            (cd "$dir" && sha256sum -c SHA256SUMS)
+            find "$dir" -type f ! -name SHA256SUMS ! -name PKGBUILD -exec cp {} dist/ \;
+          done
+          cd dist
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "PinePaper ${GITHUB_REF_NAME#v}" --generate-notes

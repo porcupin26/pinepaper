@@ -163,11 +163,10 @@ PinePaper requires **Linux with a Wayland desktop**. On a PineNote running Arch,
 use the **aarch64 Arch/pacman package** for access to the tablet's display controls.
 On an Intel/AMD Linux computer, choose x86_64 instead.
 
-Open [Actions → Test and package Linux](https://github.com/porcupin26/pinepaper/actions/workflows/build.yml),
-select a successful run, and download `linux-aarch64-packages` or
-`linux-x86_64-packages`. Extract the artifact ZIP into its own directory and run
-`sha256sum -c SHA256SUMS`. Workflow artifacts require a GitHub login and remain
-available for 30 days. Install one package matching your distribution:
+Open the [latest release](https://github.com/porcupin26/pinepaper/releases/latest)
+and download one package matching your distribution and architecture, plus
+`SHA256SUMS`, into the same directory. Run
+`sha256sum -c --ignore-missing SHA256SUMS`, then install the package:
 
 ```sh
 # PineNote Arch / Arch Linux ARM, or desktop Arch
@@ -189,11 +188,11 @@ fullscreen; the preference is remembered.
 
 Alternative formats:
 
-- **AppImage:** from the same artifact, run `chmod +x PinePaper-*.AppImage`,
+- **AppImage:** download it from the same release, run `chmod +x PinePaper-*.AppImage`,
   then `./PinePaper-0.6.7-x86_64.AppImage` (substitute `aarch64` on ARM).
   If FUSE is unavailable, prefix the launch with `APPIMAGE_EXTRACT_AND_RUN=1`.
-- **Flatpak:** download the matching `flatpak-x86_64` or `flatpak-aarch64`
-  artifact, verify its checksums, then run the commands below. The separate
+- **Flatpak:** download the matching `x86_64` or `aarch64` `.flatpak`
+  from the same release, verify its checksum, then run the commands below. The separate
   `.Sources.flatpak` is source material; install the ordinary application bundle.
 - **Tar archive:** it contains a `usr/` installation tree, not an installer.
   Extract to a private directory, install the runtime dependencies listed below,
@@ -451,8 +450,9 @@ The workflow runs formatting, Clippy, tests and visual smoke checks, then builds
 | Portable installation tree `.tar.gz` | Yes | Yes |
 
 Builds run on pushes to `main`, pull requests, `v*` tags and manual workflow dispatch.
-Artifacts and SHA-256 manifests are attached to the workflow run; the workflow
-does not publish releases or upload to distribution repositories. Common native
+Artifacts and SHA-256 manifests are attached to each workflow run, need a GitHub
+login and expire after a few days. A `v*` tag also publishes the packages as a
+GitHub release; nothing is uploaded to distribution repositories. Common native
 packages and AppImages use Ubuntu 22.04 builders (glibc 2.35 baseline). Flatpak
 builds use the GNOME 49 runtime and a vendored Cargo.lock dependency set.
 AppImage/Flatpak include Poppler utilities; native packages declare them as
